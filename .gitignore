@@ -1,0 +1,10 @@
+# Juegos (se mantienen localmente)
+Solar Defender/
+SolarDefender.exe_extracted/
+eco cosmos/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
