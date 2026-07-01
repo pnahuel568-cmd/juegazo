@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<meta name="description" content="Solar Defender — Videojuego arcade educativo por Nahuel Pedraza"/>
+<title>Solar Defender · Nahuel Pedraza</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Mono:wght@300;400;500&family=Russo+One&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --a1:#e63946; --a2:#ff6b35; --a3:#f7c35c;
+  --green:#4fbb7c; --orange:#ff9f43; --red:#ff6b6b;
+  --bg:#050304; --bg2:#080406; --bg3:#0f070a; --bg4:#180b10; --bg5:#220f16;
+  --t1:#f0e8e8; --t2:#9a8888; --t3:#5a4848;
+  --cyan:#00d4ff; --purple:#8b3dff; --energon:#ffd700;
+  --b1:rgba(255,255,255,.055); --b2:rgba(255,255,255,.10);
+  --ba:rgba(230,57,70,.25); --ba2:rgba(230,57,70,.08);
+  --ff:'Sora',system-ui,sans-serif; --mono:'DM Mono',monospace; --tf:'Russo One',sans-serif;
+  --r:12px; --rl:20px; --ease:cubic-bezier(.4,0,.2,1);
+  --nav-h:60px;
+}
+
+/* ══ CYBERTRONIAN HEX GRID ══ */
+body::before{content:'';position:fixed;inset:0;z-index:-1;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='92' viewBox='0 0 80 92'%3E%3Cdefs%3E%3Cpattern id='h' width='80' height='92' patternUnits='userSpaceOnUse'%3E%3Cpolygon points='40,0 80,23 80,69 40,92 0,69 0,23' fill='none' stroke='rgba(230,57,70,0.04)' stroke-width='.6'/%3E%3C/pattern%3E%3C/defs%3E%3Crect width='100%25' height='100%25' fill='url(%23h)'/%3E%3C/svg%3E");
+  background-size:80px 92px;opacity:.8;pointer-events:none}
+body::after{content:'';position:fixed;inset:0;z-index:-1;
+  background:radial-gradient(ellipse 60% 50% at 25% 50%,rgba(0,212,255,.06) 0%,transparent 70%),
+             radial-gradient(ellipse 50% 40% at 75% 60%,rgba(230,57,70,.05) 0%,transparent 70%),
+             radial-gradient(ellipse 40% 30% at 50% 20%,rgba(139,61,255,.04) 0%,transparent 70%);
+  pointer-events:none}
+
+/* ══ SCANLINE OVERLAY ══ */
+.scanlines{position:fixed;inset:0;z-index:998;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.03) 2px,rgba(0,0,0,.03) 4px);}
+
+/* ══ ENERGON PULSE BEAM ══ */
+.energon-beam{position:fixed;top:0;left:0;right:0;height:100vh;z-index:-1;pointer-events:none;overflow:hidden}
+.energon-beam span{position:absolute;width:1px;height:100%;background:linear-gradient(180deg,transparent,var(--cyan),transparent);animation:beamPulse 4s ease-in-out infinite}
+.energon-beam span:nth-child(1){left:18%;animation-delay:0s;opacity:.15}
+.energon-beam span:nth-child(2){left:42%;animation-delay:1s;opacity:.1;width:1px}
+.energon-beam span:nth-child(3){left:65%;animation-delay:2s;opacity:.12}
+.energon-beam span:nth-child(4){left:85%;animation-delay:3s;opacity:.08}
+@keyframes beamPulse{0%,100%{height:0;opacity:0}50%{height:100%;opacity:1}}
+
+/* ══ CIRCUIT TRACES ══ */
+.circuit-traces{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.circuit-traces::before{content:'';position:absolute;top:15%;left:0;width:200%;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(0,212,255,.06),rgba(230,57,70,.06),transparent);
+  animation:circuitFlow 8s linear infinite}
+.circuit-traces::after{content:'';position:absolute;bottom:25%;right:0;width:200%;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(139,61,255,.06),rgba(0,212,255,.06),transparent);
+  animation:circuitFlow 6s linear infinite reverse}
+@keyframes circuitFlow{0%{transform:translateX(-50%)}100%{transform:translateX(0%)}}
+
+/* ══ FLOATING FACTION SYMBOLS ══ */
+.faction-symbols{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.faction-symbols .fs{position:absolute;opacity:.03;animation:floatSymbol 20s ease-in-out infinite}
+.faction-symbols .fs svg{width:80px;height:80px}
+.faction-symbols .fs:nth-child(1){top:10%;left:5%;animation-delay:0s;animation-duration:22s}
+.faction-symbols .fs:nth-child(2){top:60%;right:8%;animation-delay:4s;animation-duration:18s}
+.faction-symbols .fs:nth-child(3){bottom:15%;left:12%;animation-delay:8s;animation-duration:25s}
+.faction-symbols .fs:nth-child(4){top:35%;right:35%;animation-delay:12s;animation-duration:20s}
+.faction-symbols .fs:nth-child(5){bottom:45%;right:20%;animation-delay:3s;animation-duration:23s;opacity:.02}
+.faction-symbols .fs:nth-child(6){top:75%;left:45%;animation-delay:7s;animation-duration:19s;opacity:.02}
+@keyframes floatSymbol{0%,100%{transform:translateY(0) rotate(0deg) scale(1)}25%{transform:translateY(-20px) rotate(5deg) scale(1.05)}50%{transform:translateY(10px) rotate(-3deg) scale(.95)}75%{transform:translateY(-15px) rotate(4deg) scale(1.02)}}
+
+/* ══ ENERGON SPARKLES ══ */
+.energon-sparkles{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.energon-sparkles span{position:absolute;width:3px;height:3px;border-radius:50%;background:var(--energon);box-shadow:0 0 6px var(--energon),0 0 12px rgba(255,215,0,.3);animation:sparkle 5s ease-in-out infinite}
+.energon-sparkles span:nth-child(1){top:20%;left:30%;animation-delay:0s}
+.energon-sparkles span:nth-child(2){top:45%;right:20%;animation-delay:1.2s;width:2px;height:2px}
+.energon-sparkles span:nth-child(3){bottom:30%;left:50%;animation-delay:2.5s;width:4px;height:4px}
+.energon-sparkles span:nth-child(4){top:70%;left:15%;animation-delay:3.8s;width:2px;height:2px}
+.energon-sparkles span:nth-child(5){bottom:15%;right:35%;animation-delay:1.8s}
+@keyframes sparkle{0%,100%{opacity:0;transform:scale(0)}50%{opacity:1;transform:scale(1.5)}}
+
+/* ══ CYBERTRONIAN CORNER DECORATIONS ══ */
+.corner-deco{position:fixed;inset:0;z-index:-1;pointer-events:none}
+.corner-deco::before{content:'';position:absolute;top:20px;left:20px;width:60px;height:60px;border-top:2px solid rgba(0,212,255,.08);border-left:2px solid rgba(0,212,255,.08);border-radius:4px}
+.corner-deco::after{content:'';position:absolute;bottom:20px;right:20px;width:60px;height:60px;border-bottom:2px solid rgba(230,57,70,.08);border-right:2px solid rgba(230,57,70,.08);border-radius:4px}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;font-size:16px}
+body{background:var(--bg);color:var(--t1);font-family:var(--ff);line-height:1.65;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+img{max-width:100%;height:auto;display:block}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+a{text-decoration:none;color:inherit}
+ul{list-style:none}
+
+/* ══ BUMBLEBEE RUNNER ══ */
+.bee-runner{position:fixed;bottom:12px;right:100%;z-index:999;pointer-events:none;animation:driveAcross 20s linear infinite}
+.bee-runner svg{width:42px;height:42px;fill:rgba(255,217,0,.15);stroke:#ffd900;stroke-width:1.5;filter:drop-shadow(0 0 8px rgba(255,217,0,.4));animation:hoverBounce .8s ease-in-out infinite}
+@keyframes driveAcross{0%{transform:translateX(0)}100%{transform:translateX(calc(-100vw - 100px))}}
+@keyframes hoverBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+
+/* ══ FLOATING AUTOBOT SYMBOL (hero bg) ══ */
+.hero-autobot-ghost{position:absolute;top:50%;right:8%;z-index:0;pointer-events:none;opacity:.05;transform:translateY(-50%);animation:ghostRotate 25s linear infinite}
+.hero-autobot-ghost svg{width:260px;height:260px;stroke:var(--cyan);fill:none;stroke-width:1}
+@keyframes ghostRotate{0%{transform:translateY(-50%) rotate(0deg)}100%{transform:translateY(-50%) rotate(360deg)}}
+
+/* ══ FLOATING ENERGON ORBS ══ */
+.energon-orbs{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.energon-orbs span{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan),0 0 20px rgba(0,212,255,.3);animation:floatOrb 8s ease-in-out infinite}
+.energon-orbs span:nth-child(1){top:15%;left:20%;animation-delay:0s;width:4px;height:4px;background:var(--a1);box-shadow:0 0 10px var(--a1)}
+.energon-orbs span:nth-child(2){top:35%;right:25%;animation-delay:1.5s;width:7px;height:7px;background:var(--cyan)}
+.energon-orbs span:nth-child(3){bottom:25%;left:35%;animation-delay:3s;width:5px;height:5px;background:var(--purple);box-shadow:0 0 10px var(--purple)}
+.energon-orbs span:nth-child(4){top:60%;right:40%;animation-delay:4.5s;width:6px;height:6px;background:var(--a3);box-shadow:0 0 10px var(--a3)}
+.energon-orbs span:nth-child(5){bottom:40%;left:15%;animation-delay:6s;width:4px;height:4px;background:var(--cyan)}
+@keyframes floatOrb{0%,100%{transform:translateY(0) scale(1);opacity:.3}50%{transform:translateY(-30px) scale(1.5);opacity:.8}}
+
+/* ══ SCAN BAR ══ */
+.scan-bar{position:fixed;top:var(--nav-h);left:0;right:0;height:2px;z-index:499;background:rgba(255,255,255,.03);overflow:hidden}
+.scan-bar-fill{height:100%;width:25%;background:linear-gradient(90deg,transparent,var(--cyan),var(--a1),transparent);animation:scanBar 2s ease-in-out infinite}
+@keyframes scanBar{0%{transform:translateX(-100%)}100%{transform:translateX(500%)}}
+
+#particles{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5}
+.skip-link{position:absolute;top:-50px;left:16px;background:var(--a1);color:#fff;padding:8px 18px;border-radius:6px;font-size:13px;z-index:9999;transition:top .2s}
+.skip-link:focus{top:8px}
+.c{max-width:1120px;margin:0 auto;padding:0 40px;position:relative;z-index:1}
+@media(max-width:768px){.c{padding:0 20px}}
+
+/* ══ TRANSFORMERS GEAR SVG ══ */
+.tf-divider{display:flex;align-items:center;justify-content:center;gap:16px;padding:8px 0;opacity:.35}
+.tf-divider svg{width:28px;height:28px;fill:none;stroke:var(--a1);stroke-width:1.5;filter:drop-shadow(0 0 6px rgba(230,57,70,.3));animation:dividerSpin 12s linear infinite}
+.tf-divider .tf-divider-line{height:1px;flex:1;background:linear-gradient(90deg,transparent,rgba(230,57,70,.2),transparent)}
+@keyframes dividerSpin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+
+/* ══ AUTO/FACTION BADGE ══ */
+.badge-faction{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;padding:5px 14px;border-radius:99px;border:1px solid}
+.badge-autobot{color:var(--cyan);border-color:rgba(0,212,255,.3);background:rgba(0,212,255,.07)}
+.badge-decepticon{color:var(--purple);border-color:rgba(139,61,255,.3);background:rgba(139,61,255,.07)}
+
+/* ══ NAV ══ */
+.nav{position:sticky;top:0;z-index:500;background:rgba(5,3,4,.85);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-bottom:1px solid rgba(0,212,255,.08);height:var(--nav-h);box-shadow:0 0 30px rgba(0,212,255,.03)}
+.nav-inner{height:100%;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.nav-brand{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.nav-pulse{width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan);animation:pulse 2.5s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.6;transform:scale(.9)}}
+.nav-name{font-size:13px;font-weight:600;white-space:nowrap;font-family:var(--tf);letter-spacing:.02em}
+.nav-links{display:flex;align-items:center;gap:4px}
+.nav-link{font-size:12px;color:var(--t2);padding:7px 14px;border-radius:8px;transition:all .2s var(--ease);white-space:nowrap}
+.nav-link:hover,.nav-link.active{color:var(--t1);background:var(--b1)}
+.nav-cta{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:8px 18px;border-radius:99px;background:var(--a1);color:#fff;transition:all .2s var(--ease);flex-shrink:0}
+.nav-cta:hover{opacity:.85;transform:translateY(-1px)}
+.nav-menu-btn{display:none;padding:8px;color:var(--t2)}
+@media(max-width:860px){
+  .nav-links{display:none}.nav-links.open{display:flex;flex-direction:column;position:absolute;top:var(--nav-h);left:0;right:0;background:var(--bg2);border-bottom:1px solid var(--b1);padding:12px 20px;gap:2px}
+  .nav-menu-btn{display:flex}
+}
+
+/* ══ HERO ══ */
+.hero{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;padding:calc(var(--nav-h) + 60px) 0 80px;position:relative;overflow:hidden;border-bottom:1px solid rgba(0,212,255,.06)}
+.hero::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(0,212,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(230,57,70,.03) 1px,transparent 1px);background-size:60px 60px;mask-image:radial-gradient(ellipse 90% 90% at 30% 50%,black 20%,transparent 100%);pointer-events:none}
+.hero::after{content:'';position:absolute;top:15%;left:-5%;width:55%;height:70%;background:radial-gradient(ellipse,rgba(0,212,255,.07) 0%,transparent 70%);pointer-events:none;filter:blur(60px)}
+.hero-grid-deco{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.hero-grid-deco span{position:absolute;border:1px solid rgba(0,212,255,.04);background:rgba(0,212,255,.02)}
+.hero-energon-arch{position:absolute;left:0;right:0;bottom:0;height:3px;z-index:2;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(0,212,255,.15),var(--a1),var(--energon),var(--a1),rgba(0,212,255,.15),transparent);
+  background-size:200% 100%;animation:energySweep 4s linear infinite}
+@keyframes energySweep{0%{background-position:-200% 0}100%{background-position:200% 0}}
+.hero-text{display:flex;flex-direction:column;gap:24px;position:relative;z-index:1}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:rgba(0,212,255,.85);background:rgba(0,212,255,.07);border:1px solid rgba(0,212,255,.2);border-radius:99px;padding:6px 16px;align-self:flex-start}
+.eyebrow-dot{width:5px;height:5px;border-radius:50%;background:var(--cyan);animation:pulse 2s ease-in-out infinite}
+.hero-title{font-size:clamp(32px,4.5vw,58px);font-weight:800;line-height:1.08;letter-spacing:-.035em;font-family:var(--tf)}
+.hero-title-main{display:block;color:#fff;text-shadow:0 0 60px rgba(230,57,70,.2),0 0 120px rgba(230,57,70,.1);position:relative}
+.hero-title-main::after{content:'';position:absolute;bottom:-4px;left:0;width:80px;height:3px;background:linear-gradient(90deg,var(--a1),var(--cyan));border-radius:2px;box-shadow:0 0 12px rgba(0,212,255,.3)}
+.hero-title-accent{display:block;background:linear-gradient(120deg,var(--a1) 0%,var(--a2) 45%,var(--a3) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 24px rgba(230,57,70,.35))}
+.hero-sub{font-size:clamp(14px,1.5vw,17px);color:var(--t2);font-weight:300;line-height:1.75;max-width:520px}
+.hero-sub strong{color:var(--t1);font-weight:500}
+.hero-btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn-primary{display:inline-flex;align-items:center;gap:8px;padding:14px 28px;background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;border-radius:10px;font-size:14px;font-weight:600;letter-spacing:.02em;transition:all .25s var(--ease);box-shadow:0 4px 20px rgba(230,57,70,.35);position:relative;overflow:hidden}
+.btn-primary::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,transparent 30%,rgba(255,255,255,.08) 50%,transparent 70%);transform:translateX(-100%) rotate(-20deg);transition:transform .5s}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(230,57,70,.5)}
+.btn-primary:hover::before{transform:translateX(100%) rotate(-20deg)}
+.btn-outline{display:inline-flex;align-items:center;gap:8px;padding:14px 28px;background:transparent;color:var(--t1);border:1px solid var(--b2);border-radius:10px;font-size:14px;font-weight:500;transition:all .25s var(--ease)}
+.btn-outline:hover{background:var(--b1);border-color:var(--ba)}
+.hero-stats{display:flex;gap:0;border:1px solid var(--b1);border-radius:12px;overflow:hidden;align-self:flex-start;position:relative}
+.stat-item{padding:16px 24px;display:flex;flex-direction:column;gap:2px;border-right:1px solid var(--b1);position:relative}
+.stat-item:last-child{border-right:none}
+.stat-val{font-family:var(--tf);font-size:24px;font-weight:500;color:var(--t1);line-height:1}
+.stat-lbl{font-size:10px;color:var(--t3);letter-spacing:.08em;text-transform:uppercase}
+.hero-visual{position:relative;z-index:1}
+.hero-visual::before{content:'';position:absolute;top:-10px;right:-10px;width:60px;height:60px;border:2px solid rgba(0,212,255,.1);border-radius:4px;transform:rotate(15deg);pointer-events:none;animation:floatRotor 6s ease-in-out infinite}
+.hero-visual::after{content:'';position:absolute;bottom:-10px;left:-10px;width:40px;height:40px;border:2px solid rgba(230,57,70,.1);border-radius:4px;transform:rotate(-10deg);pointer-events:none;animation:floatRotor 8s ease-in-out infinite reverse}
+@keyframes floatRotor{0%,100%{transform:rotate(15deg) scale(1);opacity:.5}50%{transform:rotate(45deg) scale(1.1);opacity:.8}}
+.video-wrap{position:relative;border-radius:var(--rl);overflow:hidden;border:1px solid rgba(0,212,255,.15);box-shadow:0 0 0 1px rgba(230,57,70,.06),0 32px 80px rgba(0,0,0,.7)}
+.video-wrap iframe{width:100%;aspect-ratio:16/9;border:none;display:block}
+.video-glow{position:absolute;inset:-20px;background:radial-gradient(ellipse at 50% 50%,rgba(0,212,255,.1),transparent 70%);z-index:-1;pointer-events:none;filter:blur(20px);animation:pulseGlow 4s ease-in-out infinite}
+@keyframes pulseGlow{0%,100%{opacity:.6}50%{opacity:1}}
+.badge-row{margin-top:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.badge-pill{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:9px;padding:5px 12px;border-radius:99px;background:var(--ba2);border:1px solid var(--ba);color:rgba(230,57,70,.9);letter-spacing:.08em}
+.badge-dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green);animation:pulse 2s ease-in-out infinite}
+@media(max-width:900px){
+  .hero{grid-template-columns:1fr;gap:40px;padding:calc(var(--nav-h)+40px) 0 60px;text-align:center}
+  .hero-eyebrow,.hero-btns,.hero-stats{align-self:center}
+  .hero-sub{max-width:none}
+  .stat-item{padding:12px 16px}
+}
+
+/* ══ SECTION ══ */
+section{padding:100px 0;position:relative}
+.section-eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:rgba(0,212,255,.75);margin-bottom:14px}
+.section-eyebrow::before{content:'';width:20px;height:1px;background:rgba(0,212,255,.5)}
+.section-title{font-size:clamp(24px,3.5vw,40px);font-weight:700;letter-spacing:-.025em;line-height:1.15;color:var(--t1);margin-bottom:20px;position:relative;font-family:var(--tf)}
+.section-title span{background:linear-gradient(120deg,var(--a1),var(--a2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.section-sub{font-size:clamp(14px,1.4vw,16px);color:var(--t2);font-weight:300;line-height:1.75;max-width:580px}
+.divider{height:1px;background:linear-gradient(90deg,transparent,rgba(230,57,70,.15),transparent)}
+
+#juego{background:var(--bg2);position:relative;overflow:hidden;border-bottom:1px solid rgba(139,61,255,.06)}
+#juego::before{content:'';position:absolute;top:-20%;right:-10%;width:500px;height:500px;background:radial-gradient(circle,rgba(0,212,255,.05),transparent 60%);pointer-events:none;filter:blur(50px)}
+#juego::after{content:'';position:absolute;bottom:-20%;left:-10%;width:500px;height:500px;background:radial-gradient(circle,rgba(230,57,70,.05),transparent 60%);pointer-events:none;filter:blur(50px)}
+#juego .energon-arch-bottom{position:absolute;left:0;right:0;top:0;height:2px;z-index:1;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(139,61,255,.12),var(--cyan),rgba(139,61,255,.12),transparent);
+  background-size:200% 100%;animation:energySweep 5s linear infinite}
+
+.game-layout{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start;position:relative;z-index:1}
+@media(max-width:900px){.game-layout{grid-template-columns:1fr}}
+.game-info{display:flex;flex-direction:column;gap:20px}
+.game-info p{font-size:15px;color:var(--t2);line-height:1.8;font-weight:300}
+.game-info strong{color:var(--t1);font-weight:500}
+.stats-row{display:flex;gap:12px;flex-wrap:wrap}
+.stat-box{flex:1;min-width:100px;background:var(--bg3);border:1px solid var(--b1);border-radius:var(--r);padding:18px 16px;text-align:center;transition:border-color .3s,transform .3s;position:relative;overflow:hidden}
+.stat-box::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--a1),var(--cyan));opacity:0;transition:opacity .3s}
+.stat-box:hover{border-color:rgba(0,212,255,.2);transform:translateY(-2px)}
+.stat-box:hover::before{opacity:1}
+.stat-num{font-family:var(--tf);font-size:28px;font-weight:500;color:var(--t1);line-height:1}
+.stat-label{font-size:10px;color:var(--t3);letter-spacing:.08em;text-transform:uppercase;margin-top:4px}
+.feature-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+@media(max-width:600px){.feature-grid{grid-template-columns:1fr}}
+.feature{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--bg3);border:1px solid var(--b1);border-radius:var(--r);font-size:13px;color:var(--t2);transition:border-color .3s,transform .3s}
+.feature:hover{border-color:rgba(230,57,70,.2);transform:translateX(4px)}
+.feature-icon{font-size:18px;flex-shrink:0}
+
+/* ══ FOOTER ══ */
+footer{background:var(--bg);border-top:1px solid var(--b1);padding:32px 0}
+.footer-inner{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px}
+.footer-brand{display:flex;flex-direction:column;gap:4px}
+.footer-name{font-size:13px;font-weight:600;color:var(--t1)}
+.footer-sub{font-size:11px;color:var(--t3)}
+.footer-links{display:flex;gap:20px;flex-wrap:wrap}
+.footer-link{font-size:11px;color:var(--t3);transition:color .2s}
+.footer-link:hover{color:var(--t1)}
+.footer-copy{font-family:var(--mono);font-size:10px;color:var(--t3);letter-spacing:.06em}
+
+/* ══ REVEAL ══ */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.reveal-d1{transition-delay:.1s}.reveal-d2{transition-delay:.2s}.reveal-d3{transition-delay:.3s}
+.reveal-d4{transition-delay:.4s}.reveal-d5{transition-delay:.5s}.reveal-d6{transition-delay:.6s}
+
+/* ══ MOBILE ══ */
+@media(max-width:480px){
+  section{padding:50px 0}
+  .hero-title{font-size:clamp(22px,10vw,32px)}
+  .hero-sub{font-size:13px}
+  .hero-eyebrow{font-size:8px;padding:4px 12px}
+  .hero-stats{display:grid;grid-template-columns:repeat(2,1fr);width:100%;border-radius:10px}
+  .hero-stats .stat-item{border-right:none;border-bottom:1px solid var(--b1);padding:12px}
+  .hero-stats .stat-item:nth-child(odd){border-right:1px solid var(--b1)}
+  .hero-stats .stat-item:nth-child(3),
+  .hero-stats .stat-item:nth-child(4){border-bottom:none}
+  .stat-val{font-size:20px}
+  .stat-lbl{font-size:8px}
+  .btn-primary,.btn-outline{font-size:12px;padding:10px 18px;width:100%;justify-content:center}
+  .hero-btns{flex-direction:column;width:100%}
+  .hero-visual::before,.hero-visual::after{width:30px;height:30px}
+  .badge-row{gap:6px}
+  .badge-pill{font-size:7px;padding:3px 8px}
+  .badge-dot{width:4px;height:4px}
+  .video-wrap iframe{aspect-ratio:16/10}
+  .nav-name{font-size:10px}
+  .nav-cta{font-size:9px;padding:6px 12px}
+  .bee-runner svg{width:28px;height:28px}
+  .bee-runner{bottom:8px}
+  .tf-divider svg{width:20px;height:20px}
+  .tf-divider{gap:10px}
+  .section-title{font-size:clamp(18px,6vw,24px)}
+  .section-eyebrow{font-size:8px}
+  .section-eyebrow::before{width:14px}
+  .game-info p{font-size:13px}
+  .stat-box{min-width:70px;padding:12px 10px}
+  .stat-num{font-size:22px}
+  .feature{font-size:11px;padding:10px 12px}
+  .feature-icon{font-size:14px}
+  .footer-inner{flex-direction:column;align-items:flex-start;gap:12px}
+  .footer-name{font-size:12px}
+  .footer-sub{font-size:10px}
+  .footer-link{font-size:10px}
+  .footer-copy{font-size:9px}
+  .faction-symbols .fs svg{width:40px;height:40px}
+  .faction-symbols .fs:nth-child(5),
+  .faction-symbols .fs:nth-child(6){display:none}
+  .energon-beam span:nth-child(3),
+  .energon-beam span:nth-child(4){display:none}
+  #particles{opacity:.3}
+  .corner-deco::before,.corner-deco::after{width:30px;height:30px;border-width:1px}
+  .corner-deco::before{top:10px;left:10px}
+  .corner-deco::after{bottom:10px;right:10px}
+  .scanlines{background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,.02) 3px,rgba(0,0,0,.02) 6px)}
+}
+
+@media(min-width:481px)and(max-width:768px){
+  section{padding:70px 0}
+  .hero-title{font-size:clamp(26px,7vw,38px)}
+  .hero-sub{font-size:14px}
+  .hero-stats{display:grid;grid-template-columns:repeat(4,1fr)}
+  .hero-stats .stat-item{border-bottom:none}
+  .stat-item{padding:12px 14px}
+  .stat-val{font-size:22px}
+  .btn-primary,.btn-outline{font-size:13px;padding:12px 22px}
+  .feature{font-size:12px}
+  .stat-box{min-width:80px;padding:14px 12px}
+  .bee-runner svg{width:34px;height:34px}
+  .faction-symbols .fs svg{width:50px;height:50px}
+  .faction-symbols .fs:nth-child(5),
+  .faction-symbols .fs:nth-child(6){display:none}
+  #particles{opacity:.4}
+}
+</style>
+</head>
+<body>
+
+<div class="scanlines"></div>
+<div class="energon-beam"><span></span><span></span><span></span><span></span></div>
+<div class="circuit-traces"></div>
+<div class="faction-symbols">
+  <div class="fs"><svg viewBox="0 0 100 100"><polygon points="50,5 60,25 85,25 65,40 75,60 50,45 25,60 35,40 15,25 40,25" stroke="var(--cyan)" fill="none" stroke-width="1"/><rect x="42" y="18" width="16" height="12" rx="2" stroke="var(--cyan)" fill="none" stroke-width=".8"/><circle cx="50" cy="50" r="3" fill="var(--cyan)"/></svg></div>
+  <div class="fs"><svg viewBox="0 0 100 100"><polygon points="50,5 60,25 85,25 65,40 75,60 50,45 25,60 35,40 15,25 40,25" stroke="var(--a1)" fill="none" stroke-width="1"/><rect x="42" y="18" width="16" height="12" rx="2" stroke="var(--a1)" fill="none" stroke-width=".8"/><circle cx="50" cy="50" r="3" fill="var(--a1)"/></svg></div>
+  <div class="fs"><svg viewBox="0 0 100 100"><polygon points="50,5 60,25 85,25 65,40 75,60 50,45 25,60 35,40 15,25 40,25" stroke="var(--purple)" fill="none" stroke-width="1"/><rect x="42" y="18" width="16" height="12" rx="2" stroke="var(--purple)" fill="none" stroke-width=".8"/><circle cx="50" cy="50" r="3" fill="var(--purple)"/></svg></div>
+  <div class="fs"><svg viewBox="0 0 100 100"><polygon points="50,5 60,25 85,25 65,40 75,60 50,45 25,60 35,40 15,25 40,25" stroke="var(--energon)" fill="none" stroke-width="1"/><rect x="42" y="18" width="16" height="12" rx="2" stroke="var(--energon)" fill="none" stroke-width=".8"/><circle cx="50" cy="50" r="3" fill="var(--energon)"/></svg></div>
+  <div class="fs"><svg viewBox="0 0 100 100"><polygon points="50,5 60,25 85,25 65,40 75,60 50,45 25,60 35,40 15,25 40,25" stroke="var(--cyan)" fill="none" stroke-width="1"/><rect x="42" y="18" width="16" height="12" rx="2" stroke="var(--cyan)" fill="none" stroke-width=".8"/><circle cx="50" cy="50" r="3" fill="var(--cyan)"/></svg></div>
+  <div class="fs"><svg viewBox="0 0 100 100"><polygon points="50,5 60,25 85,25 65,40 75,60 50,45 25,60 35,40 15,25 40,25" stroke="var(--a1)" fill="none" stroke-width="1"/><rect x="42" y="18" width="16" height="12" rx="2" stroke="var(--a1)" fill="none" stroke-width=".8"/><circle cx="50" cy="50" r="3" fill="var(--a1)"/></svg></div>
+</div>
+<div class="energon-sparkles"><span></span><span></span><span></span><span></span><span></span></div>
+<div class="corner-deco"></div>
+<canvas id="particles"></canvas>
+<a href="#main" class="skip-link">Saltar al contenido</a>
+
+<div class="bee-runner">
+  <svg viewBox="0 0 24 24">
+    <rect x="3" y="9" width="18" height="9" rx="2.5" fill="rgba(255,217,0,.12)" stroke="#ffd900" stroke-width="1.4"/>
+    <circle cx="7" cy="18" r="2.8" fill="rgba(50,50,50,.3)" stroke="#ffd900" stroke-width="1.2"/>
+    <circle cx="17" cy="18" r="2.8" fill="rgba(50,50,50,.3)" stroke="#ffd900" stroke-width="1.2"/>
+    <rect x="5" y="4.5" width="14" height="5.5" rx="1.8" fill="rgba(255,217,0,.08)" stroke="#ffd900" stroke-width="1.2"/>
+    <line x1="12" y1="4.5" x2="12" y2="1.5" stroke="#ffd900" stroke-width="1.3"/>
+    <line x1="12" y1="1.5" x2="9.5" y2="0" stroke="#ffd900" stroke-width=".8"/>
+    <line x1="12" y1="1.5" x2="14.5" y2="0" stroke="#ffd900" stroke-width=".8"/>
+    <rect x="7.5" y="5.8" width="9" height="2" rx="1" fill="rgba(255,255,255,.08)" stroke="none"/>
+    <line x1="5.5" y1="11" x2="5.5" y2="16" stroke="rgba(255,217,0,.2)" stroke-width=".5"/>
+    <line x1="18.5" y1="11" x2="18.5" y2="16" stroke="rgba(255,217,0,.2)" stroke-width=".5"/>
+  </svg>
+</div>
+
+<div class="scan-bar"><div class="scan-bar-fill"></div></div>
+
+<nav class="nav">
+  <div class="c">
+    <div class="nav-inner">
+      <div class="nav-brand">
+        <span class="nav-pulse"></span>
+        <span class="nav-name">Solar Defender · Nahuel Pedraza</span>
+      </div>
+      <button class="nav-menu-btn" id="menuBtn" aria-label="Menú">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </button>
+      <nav class="nav-links" id="navLinks">
+        <a href="#juego" class="nav-link">Ver el juego</a>
+      </nav>
+      <a href="#juego" class="nav-cta">▶ Ver demo</a>
+    </div>
+  </div>
+</nav>
+
+<main id="main">
+
+<section class="hero" id="inicio">
+  <div class="hero-autobot-ghost">
+    <svg viewBox="0 0 100 100">
+      <polygon points="50,5 60,25 85,25 65,40 75,60 50,45 25,60 35,40 15,25 40,25" stroke-width="1.5"/>
+      <rect x="42" y="18" width="16" height="12" rx="2" stroke-width="1"/>
+      <line x1="50" y1="30" x2="50" y2="45" stroke-width="1.2"/>
+      <circle cx="50" cy="50" r="2" fill="var(--cyan)" stroke="none"/>
+      <line x1="35" y1="35" x2="42" y2="30" stroke-width=".8"/>
+      <line x1="65" y1="35" x2="58" y2="30" stroke-width=".8"/>
+    </svg>
+  </div>
+  <div class="hero-energon-arch"></div>
+  <div class="energon-orbs">
+    <span></span><span></span><span></span><span></span><span></span>
+  </div>
+  <div class="c" style="display:contents">
+    <div class="hero-text c" style="padding-right:24px">
+      <div class="hero-eyebrow reveal">
+        <span class="eyebrow-dot"></span>
+        Nahuel Pedraza · Expo Carrera 2026
+      </div>
+      <h1 class="hero-title reveal reveal-d1">
+        <span class="hero-title-main">Solar Defender</span>
+        <span class="hero-title-accent">Defendé el Sistema Solar</span>
+      </h1>
+      <p class="hero-sub reveal reveal-d2">Un arcade espacial donde viajás planeta por planeta eliminando oleadas enemigas. Mercurio, Venus, Marte, Júpiter y Saturno te esperan con <strong>3 fases de dificultad cada uno</strong>. Aprendé datos reales de astronomía mientras jugás. <strong>La misión: salvar el Sistema Solar.</strong></p>
+      <div class="hero-btns reveal reveal-d3">
+        <a href="#juego" class="btn-primary">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5,3 19,12 5,21"/></svg>
+          Ver gameplay
+        </a>
+      </div>
+      <div class="hero-stats reveal reveal-d4">
+        <div class="stat-item"><div class="stat-val">5</div><div class="stat-lbl">Planetas</div></div>
+        <div class="stat-item"><div class="stat-val">15</div><div class="stat-lbl">Niveles</div></div>
+        <div class="stat-item"><div class="stat-val">4</div><div class="stat-lbl">Semanas</div></div>
+        <div class="stat-item"><div class="stat-val">100+</div><div class="stat-lbl">Niños</div></div>
+      </div>
+    </div>
+    <div class="hero-visual c" style="padding-left:24px">
+      <div class="video-wrap reveal reveal-d2">
+        <div class="video-glow"></div>
+        <iframe src="https://www.youtube.com/embed/g4XnibEOEwg?rel=0&modestbranding=1&color=white" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" title="Solar Defender — Demo"></iframe>
+      </div>
+      <div class="badge-row reveal reveal-d3">
+        <span class="badge-dot"></span>
+        <span class="badge-pill">Python</span>
+        <span class="badge-pill">Pygame</span>
+        <span class="badge-pill">Arcade educativo</span>
+        <span class="badge-pill">🇦🇷 La Carlota, Córdoba</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="tf-divider">
+  <div class="tf-divider-line"></div>
+  <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" stroke="currentColor" fill="none" stroke-width="1.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12" stroke="currentColor" stroke-width="1" fill="none"/></svg>
+  <div class="tf-divider-line"></div>
+</div>
+
+<section id="juego">
+  <div class="energon-arch-bottom"></div>
+  <div class="c">
+    <div class="game-layout">
+      <div>
+        <div class="reveal">
+          <div class="section-eyebrow">Gameplay completo</div>
+          <h2 class="section-title">Mirá <span>Solar Defender</span></h2>
+        </div>
+        <div class="video-wrap reveal reveal-d1">
+          <div class="video-glow"></div>
+          <iframe src="https://www.youtube.com/embed/g4XnibEOEwg?rel=0&modestbranding=1&color=white" loading="lazy" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" title="Solar Defender — Gameplay"></iframe>
+        </div>
+        <div class="badge-row reveal reveal-d2" style="justify-content:flex-start">
+          <span class="badge-pill">🎮 Gameplay real</span>
+          <span class="badge-pill">📹 ~2 min</span>
+          <span class="badge-pill">🏆 Expo 2026</span>
+        </div>
+      </div>
+      <div class="game-info">
+        <div class="reveal">
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px">
+            <span class="badge-faction badge-autobot">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12,2 15,9 22,9 16,14 18,22 12,17 6,22 8,14 2,9 9,9"/></svg>
+              Autobot
+            </span>
+            <span style="font-family:var(--mono);font-size:9px;color:var(--t3);letter-spacing:.12em">MODO DEFENSOR</span>
+          </div>
+          <h2 class="section-title" style="font-size:clamp(20px,2.8vw,30px);margin-bottom:12px">Un arcade espacial<br><span>con alma educativa</span></h2>
+          <p><strong>Solar Defender</strong> nació como proyecto integrador de <strong>Programación II</strong> y <strong>Práctica Profesionalizante I</strong> de la Tecnicatura en Programación Full Stack. La premisa fue clara: crear un videojuego tan divertido que los chicos de primer grado aprendieran el Sistema Solar sin darse cuenta.</p>
+          <p>Viajá como astronauta por <strong>5 planetas</strong> — Mercurio, Venus, Marte, Júpiter y Saturno — cada uno con <strong>3 fases de dificultad creciente</strong>. Derrotá enemigos, esquivá ataques y descubrí datos astronómicos reales escondidos en cada nivel. El juego está diseñado con colores llamativos, botones grandes y feedback visual constante, pensado exclusivamente para <strong>niños de 6 y 7 años</strong>.</p>
+        </div>
+
+        <div class="stats-row reveal reveal-d1">
+          <div class="stat-box">
+            <div class="stat-num">5</div>
+            <div class="stat-label">Planetas</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num">15</div>
+            <div class="stat-label">Fases</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num">4</div>
+            <div class="stat-label">Semanas</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num">1°</div>
+            <div class="stat-label">Grado</div>
+          </div>
+        </div>
+
+        <div class="feature-grid reveal reveal-d2">
+          <div class="feature"><span class="feature-icon">🎯</span> <strong>Objetivo:</strong> aprender jugando</div>
+          <div class="feature"><span class="feature-icon">⌨️</span> <strong>Controles:</strong> flechas + espacio</div>
+          <div class="feature"><span class="feature-icon">📊</span> <strong>Dificultad:</strong> progresiva por planeta</div>
+          <div class="feature"><span class="feature-icon">🔬</span> <strong>Datos:</strong> astronomía real integrada</div>
+          <div class="feature"><span class="feature-icon">🐍</span> <strong>Lenguaje:</strong> Python puro</div>
+          <div class="feature"><span class="feature-icon">🎨</span> <strong>Motor:</strong> Pygame 2D</div>
+        </div>
+
+        <div class="reveal reveal-d3" style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:8px;padding:16px;background:var(--bg3);border:1px solid var(--b1);border-radius:var(--r);border-left:3px solid var(--cyan)">
+          <div style="display:flex;gap:8px;align-items:center">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          </div>
+          <div>
+            <div style="font-size:12px;font-weight:600;color:var(--t1);margin-bottom:2px">Desarrollado por Nahuel Pedraza</div>
+            <div style="font-size:11px;color:var(--t3)">Estudiante de Programación Full Stack · El Nacional · UPC</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="c">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <div class="footer-name">Solar Defender · Nahuel Pedraza</div>
+        <div class="footer-sub">Expo Carrera 2026 · El Nacional · UPC · La Carlota, Córdoba</div>
+      </div>
+      <div class="footer-links">
+        <a href="#inicio" class="footer-link">Inicio</a>
+        <a href="#juego" class="footer-link">Ver el juego</a>
+      </div>
+      <div class="footer-copy">© 2026 · Nahuel Pedraza</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  const c=document.getElementById('particles'),x=c.getContext('2d');
+  let W,H,p=[],links=[];
+  const rs=()=>{W=c.width=innerWidth;H=c.height=innerHeight};
+  rs();window.addEventListener('resize',rs);
+  const colors=['230,57,70','255,107,53','0,212,255','139,61,255','255,215,0'];
+  const init=()=>{
+    p=Array.from({length:120},()=>({
+      x:Math.random()*W,y:Math.random()*H,
+      r:Math.random()*2+.3,
+      vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.2,
+      a:Math.random()*.5+.1,da:(Math.random()-.5)*.003,
+      c:colors[Math.floor(Math.random()*colors.length)]
+    }));
+    links=Array.from({length:40},()=>{
+      let a=Math.floor(Math.random()*p.length),b=Math.floor(Math.random()*p.length);
+      return a!==b?{a,b}:null;
+    }).filter(Boolean);
+  };
+  init();
+  (function draw(){
+    x.clearRect(0,0,W,H);
+    p.forEach(q=>{
+      q.a+=q.da;
+      if(q.a>.6||q.a<.05)q.da*=-1;
+      q.x=(q.x+q.vx+W)%W;q.y=(q.y+q.vy+H)%H;
+      x.beginPath();x.arc(q.x,q.y,q.r,0,Math.PI*2);
+      x.fillStyle=`rgba(${q.c},${q.a})`;x.fill();
+    });
+    links.forEach(l=>{
+      const a=p[l.a],b=p[l.b];
+      const dx=a.x-b.x,dy=a.y-b.y,dist=Math.sqrt(dx*dx+dy*dy);
+      if(dist<160){
+        x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);
+        x.strokeStyle=`rgba(0,212,255,${.06*(1-dist/160)})`;
+        x.lineWidth=.5;x.stroke();
+      }
+    });
+    requestAnimationFrame(draw);
+  })();
+})();
+
+document.getElementById('menuBtn').addEventListener('click',function(){
+  document.getElementById('navLinks').classList.toggle('open');
+});
+document.querySelectorAll('.nav-link').forEach(l=>l.addEventListener('click',()=>document.getElementById('navLinks').classList.remove('open')));
+
+const observer=new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      entry.target.classList.add('visible');
+      observer.unobserve(entry.target);
+    }
+  });
+},{threshold:.15,rootMargin:'0px 0px -40px 0px'});
+document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+
+const sections=document.querySelectorAll('section[id]');
+const navLinks=document.querySelectorAll('.nav-link');
+window.addEventListener('scroll',()=>{
+  const y=window.scrollY+100;
+  sections.forEach(s=>{
+    if(y>=s.offsetTop&&y<s.offsetTop+s.offsetHeight){
+      navLinks.forEach(l=>l.classList.toggle('active',l.getAttribute('href')==='#'+s.id));
+    }
+  });
+},{passive:true});
+
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click',e=>{
+    const t=document.querySelector(a.getAttribute('href'));
+    if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth',block:'start'});}
+  });
+});
+</script>
+</body>
+</html>
