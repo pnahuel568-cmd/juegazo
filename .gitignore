@@ -1,10 +1,13 @@
-# Juegos (se mantienen localmente)
-Solar Defender/
-SolarDefender.exe_extracted/
-eco cosmos/
-
 # Python
 __pycache__/
 *.pyc
 *.pyo
 *.egg-info/
+
+# Builds (compiled .exe)
+*-defender/builds/
+solar-defender/builds/
+
+# Player data
+solar-defender/data/
+eco-cosmos/data/
